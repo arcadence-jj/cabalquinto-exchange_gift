@@ -335,7 +335,32 @@
         { id: "lil", name: "Lil", password: "zupK2Y" },
         { id: "yana", name: "Yana", password: "p2vIiN" }
     ];
-    let draws = [];
+    
+    const MISSING_BUNOT_IDS = new Set(["jemuel", "shennelle", "jared_totoy"]);
+    let draws = [
+        { id: "draw_mama_nene", from: "Mama Nene", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_athea", from: "Athea", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_vinn", from: "Vinn", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_dylan", from: "Dylan", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jeriel", from: "Jeriel", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_joan", from: "Joan", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_xylee", from: "Xylee", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jarrel", from: "Jarrel", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jeming", from: "Jeming", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_ian", from: "Ian", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jelai", from: "Jelai", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_ching", from: "Ching", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_dang", from: "Dang", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_leij", from: "Leij", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_yhel", from: "Yhel", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jeff", from: "Jeff", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jepay", from: "Jepay", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_jemar", from: "Jemar", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_grace", from: "Grace", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_cey", from: "Cey", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_lil", from: "Lil", to: "Physical Draw", type: "physical", timestamp: 1734220800000 },
+        { id: "draw_yana", from: "Yana", to: "Physical Draw", type: "physical", timestamp: 1734220800000 }
+    ];
 
     function say(msg) {
         const t = $('toast');
