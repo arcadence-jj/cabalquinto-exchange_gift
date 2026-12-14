@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>White Christmas Bunutan</title>
+<meta name="claude:search" content="A festive Secret Santa (bunutan) gift-draw page for a group Christmas exchange. People sign in with a password, enter the name they already drew on paper, or draw a name digitally. Red background with white Christmas trees, hanging ornaments, falling snow, and gold and green accents. Also called a Kris Kringle or gift exchange draw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap">
+<style>
+    /* Palette: Poinsettia red, Deep wine, Snow white, Pine green, Gold */
+    :root {
+        --bg: #A8141F;
+        --bg2: #7E0D17;
+        --fg: #1F2937;
+        --card: #FFFDF9;
+        --accent: #B91C1C;
+        --accent-fg: #FFFFFF;
+        --green: #1F7A4D;
+        --mint: #E6F4EC;
+        --border: #F3B8B8;
+        --gold: #D4AF37;
+        --muted: #64748B;
+        --shadow: 0 18px 40px -12px rgba(60, 0, 6, 0.55);
+        color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) { --bg: #861019; --bg2: #4F0710; }
+    }
+    :root[data-theme="dark"] { --bg: #861019; --bg2: #4F0710; }
+
+    :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+    * { box-sizing: border-box; }
+    body {
+        position: relative;
+        background-color: var(--bg2);
+        background-image: radial-gradient(ellipse at 50% 0%, var(--bg) 0%, var(--bg2) 100%);
+        background-attachment: fixed;
+        color: var(--fg);
+        font-family: 'Inter', system-ui, sans-serif;
+        line-height: 1.5;
+        margin: 0;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+    }
+
+    #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+
+    /* Garland of hanging ornaments */
+    #garland { position: absolute; top: 0; left: 0; right: 0; height: 120px; z-index: 1; pointer-events: none; }
+    #garland::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); }
+    .bauble {
+        position: absolute; top: 0; width: 0; height: var(--len);
+        transform-origin: top center;
+        animation: sway 4.5s ease-in-out infinite alternate;
+    }
+    .bauble::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: rgba(255, 255, 255, 0.75); }
+    .bauble i {
+        position: absolute; left: calc(var(--s) / -2); top: calc(var(--len) - 1px);
+        width: var(--s); height: var(--s); border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 11%, transparent 12%), var(--c);
+        box-shadow: 0 3px 6px rgba(40, 0, 4, 0.35);
+    }
+    .bauble i::before {
+        content: ""; position: absolute; top: -5px; left: 50%; width: 8px; height: 6px; margin-left: -4px;
+        background: var(--gold); border-radius: 2px 2px 0 0;
+    }
+    @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+    /* White trees and snowy ground */
+    .forest {
+        position: fixed; left: 0; right: 0; bottom: 0.9rem; z-index: 0; pointer-events: none;
+        display: flex; align-items: flex-end; justify-content: space-around;
+    }
+    .forest svg { height: var(--h); aspect-ratio: 100 / 140; width: auto; flex: none; }
+    .ground {
+        position: fixed; left: -20%; right: -20%; bottom: 0; height: 3.2rem; z-index: 0; pointer-events: none;
+        background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+        box-shadow: 0 -4px 18px rgba(255, 255, 255, 0.25);
+    }
+
+    .container {
+        position: relative; z-index: 1;
+        width: 100%; max-width: 480px; margin: auto;
+        padding-inline: max(16px, env(safe-area-inset-left, 0px));
+        padding-block: 7.5rem 8rem;
+    }
+    .card {
+        background: var(--card);
+        border: 3px double var(--gold);
+        border-radius: 1.5rem;
+        padding: 2.25rem 2rem 2.5rem;
+        box-shadow: var(--shadow);
+        text-align: center;
+    }
+    .star { width: 34px; height: 34px; margin: -3.4rem auto 0.4rem; display: block; filter: drop-shadow(0 2px 3px rgba(80, 40, 0, 0.35)); }
+
+    h1 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 2.4rem; font-style: italic; font-weight: 600; color: var(--accent);
+        margin: 0 0 0.4rem;
+    }
+    p.subtitle { color: var(--muted); font-size: 0.875rem; margin: 0 0 2rem; }
+
+    .form-group { text-align: left; margin-bottom: 1.5rem; }
+    label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--muted); }
+    input, textarea, select {
+        width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem;
+        border: 1px solid var(--border); background: #fff; color: var(--fg); font-size: 1rem; font-family: inherit;
+    }
+    select { padding: 0.4rem 0.5rem; font-size: 0.8rem; width: auto; max-width: 100%; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35); }
+    button:focus-visible, .nav-tab:focus-visible, .admin-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+    button {
+        width: 100%; padding: 0.875rem; border-radius: 0.75rem; border: none;
+        background: var(--accent); color: var(--accent-fg);
+        font-weight: 600; font-size: 1rem; font-family: inherit; cursor: pointer;
+        transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.green { background: var(--green); color: #fff; }
+    button.snow { background: #F1F5F9; color: var(--fg); border: 1px solid var(--border); font-size: 0.875rem; }
+    button.del { width: auto; padding: 2px 6px; font-size: 10px; border-radius: 6px; }
+
+    .result-box {
+        margin-top: 1.5rem; padding: 2rem; background: var(--mint);
+        border-radius: 1rem; border: 2px dashed var(--gold); animation: fadeIn 0.5s ease-out;
+    }
+    .result-name { font-family: 'Playfair Display', Georgia, serif; font-size: 2.5rem; color: var(--accent); margin: 0.5rem 0; word-break: break-word; }
+    .error-msg { color: #B42318; font-size: 0.875rem; margin-top: 1rem; }
+
+    .admin-toggle {
+        position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 3;
+        font-size: 0.75rem; color: #fff; background: rgba(60, 0, 8, 0.45);
+        padding: 0.35rem 0.8rem; border-radius: 2rem; cursor: pointer; border: 0; width: auto;
+    }
+    .gate {
+        position: fixed; right: 1rem; bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px)); z-index: 3;
+        display: flex; gap: 0.5rem; padding: 0.6rem; background: var(--card); border: 2px solid var(--gold); border-radius: 1rem; box-shadow: var(--shadow);
+    }
+    .gate input { width: 11rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; }
+    .gate button { width: auto; padding: 0.5rem 1rem; font-size: 0.875rem; }
+
+    #toast {
+        position: fixed; left: 50%; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); z-index: 4;
+        transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+        background: var(--green); color: #fff; padding: 0.6rem 1.2rem; border-radius: 2rem; font-size: 0.875rem;
+        border: 2px solid var(--gold); transition: opacity 0.25s, transform 0.25s; max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .admin-panel { text-align: left; }
+    table { width: 100%; font-size: 0.75rem; border-collapse: collapse; margin-top: 1rem; text-align: left; }
+    th, td { padding: 0.5rem; border: 1px solid var(--border); }
+    th { background: var(--mint); }
+
+    .nav-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; justify-content: center; }
+    .nav-tab { padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.875rem; cursor: pointer; border: 1px solid var(--border); background: #fff; }
+    .nav-tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--gold); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { .bauble { animation: none; } .result-box { animation: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="tree" viewBox="0 0 100 140">
+            <rect x="44" y="120" width="12" height="18" rx="2" fill="#8A5A2B"/>
+            <path d="M50 6 74 44H62L86 80H72L96 118H4L28 80H14L38 44H26Z" fill="#FFFFFF"/>
+            <path d="M50 6 26 44H38L14 80H28L4 118H50Z" fill="#DCE6F0"/>
+            <path d="M50 0l2.6 5.4 5.9.8-4.3 4.1 1 5.9L50 13.4l-5.3 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#D4AF37"/>
+            <circle cx="46" cy="34" r="3.6" fill="#B91C1C"/>
+            <circle cx="56" cy="52" r="3.6" fill="#D4AF37"/>
+            <circle cx="42" cy="66" r="3.6" fill="#B91C1C"/>
+            <circle cx="60" cy="74" r="3.6" fill="#1F7A4D"/>
+            <circle cx="34" cy="96" r="3.6" fill="#D4AF37"/>
+            <circle cx="52" cy="100" r="3.6" fill="#B91C1C"/>
+            <circle cx="70" cy="108" r="3.6" fill="#B91C1C"/>
+            <circle cx="22" cy="110" r="3.6" fill="#1F7A4D"/>
+        </symbol>
+    </defs>
+</svg>
+
+<div id="garland" aria-hidden="true"></div>
+
+<div class="forest" aria-hidden="true">
+    <svg style="--h:90px"><use href="#tree"/></svg>
+    <svg style="--h:150px"><use href="#tree"/></svg>
+    <svg style="--h:70px"><use href="#tree"/></svg>
+    <svg style="--h:180px"><use href="#tree"/></svg>
+    <svg style="--h:80px"><use href="#tree"/></svg>
+    <svg style="--h:140px"><use href="#tree"/></svg>
+    <svg style="--h:100px"><use href="#tree"/></svg>
+</div>
+<div class="ground" aria-hidden="true"></div>
+
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<div class="container">
+    <div class="card">
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 6.9 7.5.9-5.5 5.2 1.5 7.4L12 17.6 5.3 21.4l1.5-7.4L1.3 8.8l7.5-.9Z" fill="#D4AF37" stroke="#FFF3C4" stroke-width="1"/></svg>
+        <h1>White Christmas</h1>
+        <p class="subtitle" id="status-text">Secret Santa Drawing</p>
+
+        <div id="view-signin">
+            <div class="form-group">
+                <label for="input-name">Who are you?</label>
+                <input type="text" id="input-name" placeholder="Enter your full name" list="names-list">
+                <datalist id="names-list"></datalist>
+            </div>
+            <div class="form-group">
+                <label for="input-password">Secret Password</label>
+                <input type="password" id="input-password" placeholder="Given via DM">
+            </div>
+            <button id="btn-signin">Sign In</button>
+            <div id="signin-error" class="error-msg" hidden></div>
+        </div>
+
+        <div id="view-draw" hidden>
+            <div id="draw-initial">
+                <p>Welcome, <strong id="user-display-name"></strong>!</p>
+                <p>Did you already pick a name during the physical bunutan?</p>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button id="btn-have-paper">Yes, I have one</button>
+                    <button id="btn-no-paper" class="green">No, I don’t</button>
+                </div>
+            </div>
+
+            <div id="draw-claim" hidden>
+                <p>Please enter the name of the person on your paper:</p>
+                <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem;">This helps us find out which names are left in the bucket.</p>
+                <div class="form-group">
+                    <input type="text" id="input-claimed-name" placeholder="Name on your paper" list="names-list">
+                </div>
+                <button id="btn-submit-claim">Submit My Pick</button>
+            </div>
+
+            <div id="draw-pending" hidden>
+                <p>You’re on the list! Please wait for others to sign in.</p>
+                <p style="font-size: 0.875rem; margin-top: 1rem; color: var(--muted);">Once everyone with a paper has signed in, you’ll be able to draw from the remaining names.</p>
+                <div id="waiting-status" style="margin-top: 1.5rem; font-weight: 600; color: var(--green);"></div>
+                <button id="btn-refresh-status" class="snow" style="margin-top: 1rem;">Check if ready</button>
+                <button id="btn-draw-now" hidden style="margin-top: 1rem;">Draw Now!</button>
+            </div>
+
+            <div id="draw-done" hidden>
+                <p>Merry Christmas!</p>
+                <p>You have drawn:</p>
+                <div class="result-box">
+                    <div class="result-name" id="target-name">???</div>
+                </div>
+                <p style="font-size: 0.75rem; margin-top: 1rem; color: var(--muted);">Please keep this a secret!</p>
+            </div>
+        </div>
+
+        <div id="view-admin" class="admin-panel" hidden>
+            <div class="nav-tabs">
+                <div class="nav-tab active" data-tab="participants" role="button" tabindex="0">Participants</div>
+                <div class="nav-tab" data-tab="setup" role="button" tabindex="0">Setup Pool</div>
+            </div>
+
+            <div id="tab-participants">
+                <textarea id="admin-bulk-names" rows="5" placeholder="Name, Password (one per line)" style="font-family: monospace; font-size: 0.75rem; padding: 0.5rem;"></textarea>
+                <button id="btn-save-names" style="margin-top: 0.5rem; padding: 0.5rem; font-size: 0.875rem;">Sync Participants</button>
+                <div style="overflow-x: auto;">
+                    <table id="admin-table">
+                        <thead><tr><th>Name</th><th>PW</th><th>Status</th><th>Target</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-setup" hidden>
+                <p style="font-size: 0.75rem; margin-bottom: 1rem;">Mark who has already drawn and who they got physically.</p>
+                <div id="setup-pool-list"></div>
+                <button id="btn-save-setup" style="margin-top: 1rem;">Save Setup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button class="admin-toggle" id="admin-toggle" type="button">Organizer Access</button>
+<div class="gate" id="org-gate" hidden>
+    <input type="password" id="org-pass" placeholder="Organizer password" aria-label="Organizer password">
+    <button id="btn-org" type="button">Enter</button>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+    const STORAGE_KEY = 'christmas_bunutan_state';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let db = null;
+    let currentUser = null;
+    let participants = [
+        { id: "mama_nene", name: "Mama Nene", password: "GQSQRV" },
+        { id: "jemuel", name: "Jemuel", password: "N214zt" },
+        { id: "athea", name: "Athea", password: "v54sZ7" },
+        { id: "vinn", name: "Vinn", password: "VSH4mg" },
+        { id: "dylan", name: "Dylan", password: "K9uK2y" },
+        { id: "shennelle", name: "Shennelle", password: "l0AJV9" },
+        { id: "jared_totoy", name: "Jared (Totoy)", password: "fY4CTN" },
+        { id: "jeriel", name: "Jeriel", password: "V9mJ85" },
+        { id: "joan", name: "Joan", password: "HJHBcT" },
+        { id: "jarred", name: "Jarred", password: "wmfq06" },
+        { id: "xylee", name: "Xylee", password: "vAGUYS" },
+        { id: "jarrel", name: "Jarrel", password: "yLkdXF" },
+        { id: "jeming", name: "Jeming", password: "XIvBOB" },
+        { id: "ian", name: "Ian", password: "zsXnP8" },
+        { id: "jelai", name: "Jelai", password: "9U9hB4" },
+        { id: "ching", name: "Ching", password: "O3Hz7x" },
+        { id: "dang", name: "Dang", password: "4cxECW" },
+        { id: "leij", name: "Leij", password: "wWSfLD" },
+        { id: "yhel", name: "Yhel", password: "lOOhcn" },
+        { id: "jeff", name: "Jeff", password: "7hHsTL" },
+        { id: "jepay", name: "Jepay", password: "6ZYH75" },
+        { id: "jemar", name: "Jemar", password: "Cz3hX9" },
+        { id: "grace", name: "Grace", password: "NC3Bz2" },
+        { id: "cey", name: "Cey", password: "FaEZVk" },
+        { id: "lil", name: "Lil", password: "zupK2Y" },
+        { id: "yana", name: "Yana", password: "p2vIiN" }
+    ];
+    let draws = [];
+
+    function say(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(say.t);
+        say.t = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+    async function dbDo(fn) {
+        if (!db) return;
+        try { await fn(); } catch (e) { console.error('DB write failed', e); }
+    }
+
+    // Hanging ornaments
+    (function () {
+        const gar = $('garland');
+        const cols = ['#FFFFFF', '#6E0A12', '#D4AF37', '#FFFFFF', '#1F7A4D', '#6E0A12', '#FFFFFF', '#D4AF37'];
+        const n = Math.max(6, Math.round(window.innerWidth / 70));
+        for (let i = 0; i < n; i++) {
+            const b = document.createElement('div');
+            b.className = 'bauble';
+            b.style.cssText = `left:${(i + 0.5) / n * 100}%;--len:${24 + (i * 37 % 48)}px;--s:${18 + (i * 13 % 10)}px;--c:${cols[i % cols.length]};animation-delay:${-(i * 0.7)}s`;
+            b.appendChild(document.createElement('i'));
+            gar.appendChild(b);
+        }
+    })();
+
+    // Snowfall
+    const canvas = $('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let flakes = [];
+
+    function initSnow() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        flakes = Array.from({ length: 100 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1,
+            v: Math.random() * 1 + 0.5
+        }));
+    }
+    function drawSnow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        flakes.forEach(f => {
+            ctx.moveTo(f.x, f.y);
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+            if (!still) {
+                f.y += f.v;
+                f.x += Math.sin(f.y / 30) * 0.5;
+                if (f.y > canvas.height) f.y = -10;
+            }
+        });
+        ctx.fill();
+        if (!still) requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener('resize', () => { initSnow(); if (still) drawSnow(); });
+    initSnow();
+    drawSnow();
+
+    // Database / State Logic
+    async function initDB() {
+        try {
+            if (window.claude && window.claude.use) db = await window.claude.use('db');
+        } catch (e) { db = null; }
+        if (db) { await loadFromDB(); return; }
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.participants && data.participants.length) participants = data.participants;
+                draws = data.draws || [];
+            }
+        } catch (e) { /* storage unavailable */ }
+        updateUI();
+    }
+
+    async function loadFromDB() {
+        try {
+            const p = await db.list('participants');
+            const d = await db.list('draws');
+            if (p.docs.length) participants = p.docs.map(doc => ({ id: doc.id, ...doc.data }));
+            draws = d.docs.map(doc => ({ id: doc.id, ...doc.data }));
+        } catch (e) {
+            console.error('DB load failed', e);
+        }
+        updateUI();
+    }
+
+    function syncToDB() {
+        if (db) return;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, draws })); } catch (e) { /* storage unavailable */ }
+    }
+
+    function updateUI() {
+        $('names-list').innerHTML = participants.map(p => `<option value="${esc(p.name)}">`).join('');
+        $('admin-table').querySelector('tbody').innerHTML = participants.map(p => {
+            const draw = draws.find(d => d.from === p.name);
+            return `<tr>
+                <td>${esc(p.name)}</td>
+                <td>${esc(p.password)}</td>
+                <td>${draw ? 'Drawn' : 'Pending'}</td>
+                <td>${draw ? esc(draw.to) : '-'}</td>
+                <td><button class="del" onclick="deleteParticipant('${esc(p.id)}', this)">Del</button></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Sign In Logic
+    $('btn-signin').onclick = () => {
+        const name = $('input-name').value.trim();
+        const password = $('input-password').value;
+        const errorEl = $('signin-error');
+        const user = participants.find(p => p.name.toLowerCase() === name.toLowerCase() && p.password === password);
+        if (!user) {
+            errorEl.textContent = 'Invalid name or password. Please check with the organizer.';
+            errorEl.hidden = false;
+            return;
+        }
+        errorEl.hidden = true;
+        currentUser = user;
+        showView('draw');
+        checkDrawStatus();
+    };
+
+    function checkDrawStatus() {
+        const draw = draws.find(d => d.from === currentUser.name);
+        $('user-display-name').textContent = currentUser.name;
+        ['initial', 'claim', 'pending', 'done'].forEach(v => { $('draw-' + v).hidden = true; });
+        if (draw) {
+            $('draw-done').hidden = false;
+            $('target-name').textContent = draw.to;
+        } else if (participants.find(p => p.name === currentUser.name)?.status === 'pending') {
+            showPending();
+        } else {
+            $('draw-initial').hidden = false;
+        }
+    }
+
+    $('btn-have-paper').onclick = () => {
+        $('draw-initial').hidden = true;
+        $('draw-claim').hidden = false;
+    };
+
+    $('btn-no-paper').onclick = async () => {
+        const user = participants.find(p => p.name === currentUser.name);
+        user.status = 'pending';
+        await dbDo(() => db.update('participants', user.id, { status: 'pending' }));
+        syncToDB();
+        showPending();
+    };
+
+    $('btn-submit-claim').onclick = async () => {
+        const target = $('input-claimed-name').value.trim();
+        if (!target) return say('Please enter the name on your paper.');
+        const newDraw = { from: currentUser.name, to: target, type: 'physical', timestamp: Date.now() };
+        await dbDo(() => db.set('draws', `draw_${currentUser.id}`, newDraw));
+        draws.push(newDraw);
+        syncToDB();
+        checkDrawStatus();
+    };
+
+    function showPending() {
+        $('draw-initial').hidden = true;
+        $('draw-pending').hidden = false;
+        const signedIn = draws.length + participants.filter(p => p.status === 'pending').length;
+        const remaining = participants.length - signedIn;
+        $('waiting-status').textContent = remaining > 0
+            ? `Waiting for ${remaining} more people to sign in...`
+            : 'Everyone has signed in! You can now draw.';
+        $('btn-draw-now').hidden = remaining > 0;
+    }
+
+    $('btn-refresh-status').onclick = async () => {
+        if (db) await loadFromDB();
+        showPending();
+    };
+
+    $('btn-draw-now').onclick = async () => {
+        const btn = $('btn-draw-now');
+        btn.disabled = true;
+        const claimedTargets = draws.map(d => d.to);
+        const pool = participants.map(p => p.name).filter(name => name !== currentUser.name && !claimedTargets.includes(name));
+        if (pool.length === 0) {
+            btn.disabled = false;
+            return say('The pool is empty. Please check with the organizer.');
+        }
+        const picked = pool[Math.floor(Math.random() * pool.length)];
+        const newDraw = { from: currentUser.name, to: picked, type: 'digital', timestamp: Date.now() };
+        await dbDo(() => db.set('draws', `draw_${currentUser.id}`, newDraw));
+        draws.push(newDraw);
+        syncToDB();
+        checkDrawStatus();
+    };
+
+    // Admin Logic
+    $('admin-toggle').onclick = () => {
+        const gate = $('org-gate');
+        gate.hidden = !gate.hidden;
+        if (!gate.hidden) $('org-pass').focus();
+    };
+    $('org-pass').onkeydown = e => { if (e.key === 'Enter') $('btn-org').click(); };
+    $('btn-org').onclick = () => {
+        if ($('org-pass').value === 'paskona') {
+            $('org-gate').hidden = true;
+            $('org-pass').value = '';
+            showView('admin');
+            updateUI();
+        } else {
+            say('Wrong organizer password.');
+        }
+    };
+
+    $('btn-save-names').onclick = async () => {
+        const lines = $('admin-bulk-names').value.split('\n').filter(l => l.trim());
+        for (const line of lines) {
+            const [name, password] = line.split(',').map(s => s.trim());
+            if (name && password) {
+                const id = name.toLowerCase().replace(/\s+/g, '_');
+                const data = { name, password };
+                await dbDo(() => db.set('participants', id, data));
+                const existing = participants.findIndex(p => p.id === id);
+                if (existing >= 0) participants[existing] = { id, ...data };
+                else participants.push({ id, ...data });
+            }
+        }
+        syncToDB();
+        updateUI();
+        say('Participants synced!');
+    };
+
+    window.deleteParticipant = async (id, btn) => {
+        if (btn.dataset.sure !== '1') {
+            btn.dataset.sure = '1';
+            btn.textContent = 'Sure?';
+            return;
+        }
+        await dbDo(() => db.delete('participants', id));
+        participants = participants.filter(p => p.id !== id);
+        syncToDB();
+        updateUI();
+    };
+
+    // Tab Switching
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        const go = () => {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            const target = tab.dataset.tab;
+            $('tab-participants').hidden = target !== 'participants';
+            $('tab-setup').hidden = target !== 'setup';
+            if (target === 'setup') renderSetupPool();
+        };
+        tab.onclick = go;
+        tab.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
+
+    function renderSetupPool() {
+        $('setup-pool-list').innerHTML = participants.map(p => {
+            const draw = draws.find(d => d.from === p.name);
+            return `<div style="margin-bottom: 0.5rem; font-size: 0.875rem;">
+                <strong>${esc(p.name)}</strong> has drawn:
+                <select data-from="${esc(p.name)}" class="setup-select">
+                    <option value="">(Not Drawn)</option>
+                    <option value="PHYSICAL" ${draw?.type === 'physical' ? 'selected' : ''}>Physical (Identity Hidden)</option>
+                    ${participants.map(t => `<option value="${esc(t.name)}" ${draw?.to === t.name ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+                </select>
+            </div>`;
+        }).join('');
+    }
+
+    $('btn-save-setup').onclick = async () => {
+        const newDraws = [];
+        for (const s of document.querySelectorAll('.setup-select')) {
+            const from = s.dataset.from;
+            const to = s.value;
+            if (to === 'PHYSICAL') newDraws.push({ from, to: 'Physical Draw', type: 'physical', timestamp: Date.now() });
+            else if (to) newDraws.push({ from, to, type: 'manual', timestamp: Date.now() });
+        }
+        draws = newDraws;
+        for (const d of draws) {
+            const id = d.from.toLowerCase().replace(/\s+/g, '_');
+            await dbDo(() => db.set('draws', `draw_${id}`, d));
+        }
+        syncToDB();
+        updateUI();
+        say('Setup saved!');
+    };
+
+    function showView(viewId) {
+        ['signin', 'draw', 'admin'].forEach(v => { $('view-' + v).hidden = v !== viewId; });
+        $('status-text').textContent = viewId === 'admin' ? 'Organizer Panel' : 'Secret Santa Drawing';
+    }
+
+    updateUI();
+    initDB();
+</script>
+</body>
+</html>
