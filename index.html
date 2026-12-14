@@ -1,220 +1,238 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>White Christmas Bunutan</title>
-<meta name="claude:search" content="A festive Secret Santa (bunutan) gift-draw page for a group Christmas exchange. People sign in with a password, enter the name they already drew on paper, or draw a name digitally. Red background with white Christmas trees, hanging ornaments, falling snow, and gold and green accents. Also called a Kris Kringle or gift exchange draw.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap">
+<title>Cabalquinto Bunutan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
-    /* Palette: Poinsettia red, Deep wine, Snow white, Pine green, Gold */
-    :root {
-        --bg: #A8141F;
-        --bg2: #7E0D17;
-        --fg: #1F2937;
-        --card: #FFFDF9;
-        --accent: #B91C1C;
-        --accent-fg: #FFFFFF;
-        --green: #1F7A4D;
-        --mint: #E6F4EC;
-        --border: #F3B8B8;
-        --gold: #D4AF37;
-        --muted: #64748B;
-        --shadow: 0 18px 40px -12px rgba(60, 0, 6, 0.55);
-        color-scheme: light;
-    }
-    @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) { --bg: #861019; --bg2: #4F0710; }
-    }
-    :root[data-theme="dark"] { --bg: #861019; --bg2: #4F0710; }
+    /*
+        Design Plan:
+        - Color: White (#FFFFFF), Snow (#F9FAFB), Ice (#F1F5F9), Gold (#D4AF37), Crimson (#B91C1C)
+        - Type: 'Playfair Display' (headings), 'Inter' (body)
+        - Layout: Elegant centered festive card with a snowfall background
+    */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
 
     :root {
-        box-sizing: border-box;
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #FFF5F5; /* Soft white/light red */
+        --fg: #1F2937;
+        --card-bg: #FFFFFF;
+        --accent: #B91C1C; /* Red */
+        --accent-fg: #FFFFFF;
+        --ice: #D1FAE5; /* Light green */
+        --border: #FCA5A5; /* Light red */
+        --gold: #D4AF37; /* Gold */
+        --shadow: 0 10px 25px -5px rgba(185, 28, 28, 0.1), 0 8px 10px -6px rgba(185, 28, 28, 0.1);
     }
-    html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --bg: #450A0A; /* Dark Red */
+            --fg: #FEF2F2;
+            --card-bg: #7F1D1D;
+            --accent: #FCA5A5;
+            --accent-fg: #450A0A;
+            --ice: #064E3B; /* Dark Green */
+            --border: #991B1B;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            color-scheme: dark;
+        }
+    }
+
+    :root[data-theme="dark"] {
+        --bg: #450A0A;
+        --fg: #FEF2F2;
+        --card-bg: #7F1D1D;
+        --accent: #FCA5A5;
+        --accent-fg: #450A0A;
+        --ice: #064E3B;
+        --border: #991B1B;
+        --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        color-scheme: dark;
+    }
+
     * { box-sizing: border-box; }
     body {
-        position: relative;
-        background-color: var(--bg2);
-        background-image: radial-gradient(ellipse at 50% 0%, var(--bg) 0%, var(--bg2) 100%);
-        background-attachment: fixed;
+        background: var(--bg);
         color: var(--fg);
         font-family: 'Inter', system-ui, sans-serif;
         line-height: 1.5;
         margin: 0;
-        min-height: 100%;
+        min-height: 100vh;
         display: flex;
         flex-direction: column;
         overflow-x: hidden;
     }
 
-    #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
-
-    /* Garland of hanging ornaments */
-    #garland { position: absolute; top: 0; left: 0; right: 0; height: 120px; z-index: 1; pointer-events: none; }
-    #garland::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--gold); }
-    .bauble {
-        position: absolute; top: 0; width: 0; height: var(--len);
-        transform-origin: top center;
-        animation: sway 4.5s ease-in-out infinite alternate;
-    }
-    .bauble::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: rgba(255, 255, 255, 0.75); }
-    .bauble i {
-        position: absolute; left: calc(var(--s) / -2); top: calc(var(--len) - 1px);
-        width: var(--s); height: var(--s); border-radius: 50%;
-        background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 11%, transparent 12%), var(--c);
-        box-shadow: 0 3px 6px rgba(40, 0, 4, 0.35);
-    }
-    .bauble i::before {
-        content: ""; position: absolute; top: -5px; left: 50%; width: 8px; height: 6px; margin-left: -4px;
-        background: var(--gold); border-radius: 2px 2px 0 0;
-    }
-    @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-
-    /* White trees and snowy ground */
-    .forest {
-        position: fixed; left: 0; right: 0; bottom: 0.9rem; z-index: 0; pointer-events: none;
-        display: flex; align-items: flex-end; justify-content: space-around;
-    }
-    .forest svg { height: var(--h); aspect-ratio: 100 / 140; width: auto; flex: none; }
-    .ground {
-        position: fixed; left: -20%; right: -20%; bottom: 0; height: 3.2rem; z-index: 0; pointer-events: none;
-        background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-        box-shadow: 0 -4px 18px rgba(255, 255, 255, 0.25);
+    #snow-canvas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
     }
 
     .container {
-        position: relative; z-index: 1;
-        width: 100%; max-width: 480px; margin: auto;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 480px;
+        margin: auto;
         padding-inline: max(16px, env(safe-area-inset-left, 0px));
-        padding-block: 7.5rem 8rem;
+        padding-block: 2rem;
     }
+
     .card {
-        background: var(--card);
-        border: 3px double var(--gold);
+        background: var(--card-bg);
+        border: 1px solid var(--border);
         border-radius: 1.5rem;
-        padding: 2.25rem 2rem 2.5rem;
+        padding: 2.5rem 2rem;
         box-shadow: var(--shadow);
         text-align: center;
     }
-    .star { width: 34px; height: 34px; margin: -3.4rem auto 0.4rem; display: block; filter: drop-shadow(0 2px 3px rgba(80, 40, 0, 0.35)); }
 
     h1 {
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 2.4rem; font-style: italic; font-weight: 600; color: var(--accent);
-        margin: 0 0 0.4rem;
+        font-family: 'Playfair Display', serif;
+        font-size: 2.25rem;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        font-style: italic;
     }
-    p.subtitle { color: var(--muted); font-size: 0.875rem; margin: 0 0 2rem; }
 
-    .form-group { text-align: left; margin-bottom: 1.5rem; }
-    label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--muted); }
-    input, textarea, select {
-        width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem;
-        border: 1px solid var(--border); background: #fff; color: var(--fg); font-size: 1rem; font-family: inherit;
+    p.subtitle {
+        color: #64748B;
+        font-size: 0.875rem;
+        margin-bottom: 2rem;
     }
-    select { padding: 0.4rem 0.5rem; font-size: 0.8rem; width: auto; max-width: 100%; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35); }
-    button:focus-visible, .nav-tab:focus-visible, .admin-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+    .form-group {
+        text-align: left;
+        margin-bottom: 1.5rem;
+    }
+
+    label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: #64748B;
+    }
+
+    input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 1rem;
+        transition: border-color 0.2s, ring 0.2s;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
 
     button {
-        width: 100%; padding: 0.875rem; border-radius: 0.75rem; border: none;
-        background: var(--accent); color: var(--accent-fg);
-        font-weight: 600; font-size: 1rem; font-family: inherit; cursor: pointer;
+        width: 100%;
+        padding: 0.875rem;
+        border-radius: 0.75rem;
+        border: none;
+        background: var(--accent);
+        color: var(--accent-fg);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
         transition: transform 0.1s, opacity 0.2s;
     }
+
     button:hover { opacity: 0.9; }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.green { background: var(--green); color: #fff; }
-    button.snow { background: #F1F5F9; color: var(--fg); border: 1px solid var(--border); font-size: 0.875rem; }
-    button.del { width: auto; padding: 2px 6px; font-size: 10px; border-radius: 6px; }
 
     .result-box {
-        margin-top: 1.5rem; padding: 2rem; background: var(--mint);
-        border-radius: 1rem; border: 2px dashed var(--gold); animation: fadeIn 0.5s ease-out;
+        margin-top: 2rem;
+        padding: 2rem;
+        background: var(--ice);
+        border-radius: 1rem;
+        border: 2px dashed var(--accent);
+        animation: fadeIn 0.5s ease-out;
     }
-    .result-name { font-family: 'Playfair Display', Georgia, serif; font-size: 2.5rem; color: var(--accent); margin: 0.5rem 0; word-break: break-word; }
-    .error-msg { color: #B42318; font-size: 0.875rem; margin-top: 1rem; }
+
+    .result-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        color: var(--accent);
+        margin: 1rem 0;
+    }
+
+    .error-msg {
+        color: #EF4444;
+        font-size: 0.875rem;
+        margin-top: 1rem;
+    }
 
     .admin-toggle {
-        position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 3;
-        font-size: 0.75rem; color: #fff; background: rgba(60, 0, 8, 0.45);
-        padding: 0.35rem 0.8rem; border-radius: 2rem; cursor: pointer; border: 0; width: auto;
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        font-size: 0.75rem;
+        color: #94A3B8;
+        cursor: pointer;
+        opacity: 0.5;
     }
-    .gate {
-        position: fixed; right: 1rem; bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px)); z-index: 3;
-        display: flex; gap: 0.5rem; padding: 0.6rem; background: var(--card); border: 2px solid var(--gold); border-radius: 1rem; box-shadow: var(--shadow);
+
+    .admin-panel {
+        text-align: left;
+        margin-top: 2rem;
+        border-top: 1px solid var(--border);
+        padding-top: 1.5rem;
     }
-    .gate input { width: 11rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; }
-    .gate button { width: auto; padding: 0.5rem 1rem; font-size: 0.875rem; }
 
-    #toast {
-        position: fixed; left: 50%; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); z-index: 4;
-        transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-        background: var(--green); color: #fff; padding: 0.6rem 1.2rem; border-radius: 2rem; font-size: 0.875rem;
-        border: 2px solid var(--gold); transition: opacity 0.25s, transform 0.25s; max-width: 90vw; text-align: center;
+    table {
+        width: 100%;
+        font-size: 0.75rem;
+        border-collapse: collapse;
+        margin-top: 1rem;
     }
-    #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .admin-panel { text-align: left; }
-    table { width: 100%; font-size: 0.75rem; border-collapse: collapse; margin-top: 1rem; text-align: left; }
-    th, td { padding: 0.5rem; border: 1px solid var(--border); }
-    th { background: var(--mint); }
+    th, td {
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+    }
 
-    .nav-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; justify-content: center; }
-    .nav-tab { padding: 0.5rem 1rem; border-radius: 2rem; font-size: 0.875rem; cursor: pointer; border: 1px solid var(--border); background: #fff; }
-    .nav-tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--gold); }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     [hidden] { display: none !important; }
-    @media (prefers-reduced-motion: reduce) { .bauble { animation: none; } .result-box { animation: none; } }
+
+    .nav-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        justify-content: center;
+    }
+
+    .nav-tab {
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.875rem;
+        cursor: pointer;
+        border: 1px solid var(--border);
+    }
+
+    .nav-tab.active {
+        background: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+    }
 </style>
-</head>
-<body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-        <symbol id="tree" viewBox="0 0 100 140">
-            <rect x="44" y="120" width="12" height="18" rx="2" fill="#8A5A2B"/>
-            <path d="M50 6 74 44H62L86 80H72L96 118H4L28 80H14L38 44H26Z" fill="#FFFFFF"/>
-            <path d="M50 6 26 44H38L14 80H28L4 118H50Z" fill="#DCE6F0"/>
-            <path d="M50 0l2.6 5.4 5.9.8-4.3 4.1 1 5.9L50 13.4l-5.3 2.8 1-5.9-4.3-4.1 5.9-.8Z" fill="#D4AF37"/>
-            <circle cx="46" cy="34" r="3.6" fill="#B91C1C"/>
-            <circle cx="56" cy="52" r="3.6" fill="#D4AF37"/>
-            <circle cx="42" cy="66" r="3.6" fill="#B91C1C"/>
-            <circle cx="60" cy="74" r="3.6" fill="#1F7A4D"/>
-            <circle cx="34" cy="96" r="3.6" fill="#D4AF37"/>
-            <circle cx="52" cy="100" r="3.6" fill="#B91C1C"/>
-            <circle cx="70" cy="108" r="3.6" fill="#B91C1C"/>
-            <circle cx="22" cy="110" r="3.6" fill="#1F7A4D"/>
-        </symbol>
-    </defs>
-</svg>
-
-<div id="garland" aria-hidden="true"></div>
-
-<div class="forest" aria-hidden="true">
-    <svg style="--h:90px"><use href="#tree"/></svg>
-    <svg style="--h:150px"><use href="#tree"/></svg>
-    <svg style="--h:70px"><use href="#tree"/></svg>
-    <svg style="--h:180px"><use href="#tree"/></svg>
-    <svg style="--h:80px"><use href="#tree"/></svg>
-    <svg style="--h:140px"><use href="#tree"/></svg>
-    <svg style="--h:100px"><use href="#tree"/></svg>
-</div>
-<div class="ground" aria-hidden="true"></div>
-
-<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<canvas id="snow-canvas"></canvas>
 
 <div class="container">
     <div class="card">
-        <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.2 6.9 7.5.9-5.5 5.2 1.5 7.4L12 17.6 5.3 21.4l1.5-7.4L1.3 8.8l7.5-.9Z" fill="#D4AF37" stroke="#FFF3C4" stroke-width="1"/></svg>
-        <h1>White Christmas</h1>
-        <p class="subtitle" id="status-text">Secret Santa Drawing</p>
+        <h1>Merry Christmas!</h1>
+        <p class="subtitle" id="status-text">Cabalquinto Family's Bunutan</p>
 
         <div id="view-signin">
             <div class="form-group">
@@ -236,13 +254,13 @@
                 <p>Did you already pick a name during the physical bunutan?</p>
                 <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
                     <button id="btn-have-paper">Yes, I have one</button>
-                    <button id="btn-no-paper" class="green">No, I don’t</button>
+                    <button id="btn-no-paper" style="background: var(--ice); color: var(--fg);">No, I don't</button>
                 </div>
             </div>
 
             <div id="draw-claim" hidden>
                 <p>Please enter the name of the person on your paper:</p>
-                <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 1rem;">This helps us find out which names are left in the bucket.</p>
+                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 1rem;">This helps us find out which names are left in the bucket.</p>
                 <div class="form-group">
                     <input type="text" id="input-claimed-name" placeholder="Name on your paper" list="names-list">
                 </div>
@@ -250,10 +268,10 @@
             </div>
 
             <div id="draw-pending" hidden>
-                <p>You’re on the list! Please wait for others to sign in.</p>
-                <p style="font-size: 0.875rem; margin-top: 1rem; color: var(--muted);">Once everyone with a paper has signed in, you’ll be able to draw from the remaining names.</p>
-                <div id="waiting-status" style="margin-top: 1.5rem; font-weight: 600; color: var(--green);"></div>
-                <button id="btn-refresh-status" class="snow" style="margin-top: 1rem;">Check if ready</button>
+                <p>You're on the list! Please wait for others to sign in.</p>
+                <p style="font-size: 0.875rem; margin-top: 1rem; color: #64748B;">Once everyone with a paper has signed in, you'll be able to draw from the remaining names.</p>
+                <div id="waiting-status" style="margin-top: 1.5rem; font-weight: 600; color: var(--accent);"></div>
+                <button id="btn-refresh-status" style="margin-top: 1rem; background: var(--ice); color: var(--fg); font-size: 0.875rem;">Check if ready</button>
                 <button id="btn-draw-now" hidden style="margin-top: 1rem;">Draw Now!</button>
             </div>
 
@@ -263,22 +281,31 @@
                 <div class="result-box">
                     <div class="result-name" id="target-name">???</div>
                 </div>
-                <p style="font-size: 0.75rem; margin-top: 1rem; color: var(--muted);">Please keep this a secret!</p>
+                <p style="font-size: 0.75rem; margin-top: 1rem; color: #64748B;">Please keep this a secret!</p>
             </div>
         </div>
 
-        <div id="view-admin" class="admin-panel" hidden>
+        <div id="view-admin" hidden>
             <div class="nav-tabs">
-                <div class="nav-tab active" data-tab="participants" role="button" tabindex="0">Participants</div>
-                <div class="nav-tab" data-tab="setup" role="button" tabindex="0">Setup Pool</div>
+                <div class="nav-tab active" data-tab="participants">Participants</div>
+                <div class="nav-tab" data-tab="setup">Setup Pool</div>
             </div>
 
             <div id="tab-participants">
-                <textarea id="admin-bulk-names" rows="5" placeholder="Name, Password (one per line)" style="font-family: monospace; font-size: 0.75rem; padding: 0.5rem;"></textarea>
+                <textarea id="admin-bulk-names" rows="5" placeholder="Name, Password (one per line)" style="width: 100%; font-family: monospace; font-size: 0.75rem; padding: 0.5rem;"></textarea>
                 <button id="btn-save-names" style="margin-top: 0.5rem; padding: 0.5rem; font-size: 0.875rem;">Sync Participants</button>
+
                 <div style="overflow-x: auto;">
                     <table id="admin-table">
-                        <thead><tr><th>Name</th><th>PW</th><th>Status</th><th>Target</th><th>Action</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>PW</th>
+                                <th>Status</th>
+                                <th>Target</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -293,17 +320,10 @@
     </div>
 </div>
 
-<button class="admin-toggle" id="admin-toggle" type="button">Organizer Access</button>
-<div class="gate" id="org-gate" hidden>
-    <input type="password" id="org-pass" placeholder="Organizer password" aria-label="Organizer password">
-    <button id="btn-org" type="button">Enter</button>
-</div>
-<div id="toast" role="status" aria-live="polite"></div>
+<div class="admin-toggle" id="admin-toggle">Organizer Access</div>
 
 <script>
     const STORAGE_KEY = 'christmas_bunutan_state';
-    const $ = id => document.getElementById(id);
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let db = null;
     let currentUser = null;
     let participants = [
@@ -336,36 +356,9 @@
     ];
     let draws = [];
 
-    function say(msg) {
-        const t = $('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        clearTimeout(say.t);
-        say.t = setTimeout(() => t.classList.remove('show'), 3200);
-    }
-    async function dbDo(fn) {
-        if (!db) return;
-        try { await fn(); } catch (e) { console.error('DB write failed', e); }
-    }
-
-    // Hanging ornaments
-    (function () {
-        const gar = $('garland');
-        const cols = ['#FFFFFF', '#6E0A12', '#D4AF37', '#FFFFFF', '#1F7A4D', '#6E0A12', '#FFFFFF', '#D4AF37'];
-        const n = Math.max(6, Math.round(window.innerWidth / 70));
-        for (let i = 0; i < n; i++) {
-            const b = document.createElement('div');
-            b.className = 'bauble';
-            b.style.cssText = `left:${(i + 0.5) / n * 100}%;--len:${24 + (i * 37 % 48)}px;--s:${18 + (i * 13 % 10)}px;--c:${cols[i % cols.length]};animation-delay:${-(i * 0.7)}s`;
-            b.appendChild(document.createElement('i'));
-            gar.appendChild(b);
-        }
-    })();
-
-    // Snowfall
-    const canvas = $('snow-canvas');
+    // Snowfall Effect
+    const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let flakes = [];
 
     function initSnow() {
@@ -375,89 +368,103 @@
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
             r: Math.random() * 3 + 1,
+            d: Math.random() * 1,
             v: Math.random() * 1 + 0.5
         }));
     }
+
     function drawSnow() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
         ctx.beginPath();
         flakes.forEach(f => {
             ctx.moveTo(f.x, f.y);
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
-            if (!still) {
-                f.y += f.v;
-                f.x += Math.sin(f.y / 30) * 0.5;
-                if (f.y > canvas.height) f.y = -10;
-            }
+            f.y += f.v;
+            f.x += Math.sin(f.y / 30) * 0.5;
+            if (f.y > canvas.height) f.y = -10;
         });
         ctx.fill();
-        if (!still) requestAnimationFrame(drawSnow);
+        requestAnimationFrame(drawSnow);
     }
-    window.addEventListener('resize', () => { initSnow(); if (still) drawSnow(); });
+
+    window.addEventListener('resize', initSnow);
     initSnow();
     drawSnow();
 
     // Database / State Logic
     async function initDB() {
-        try {
-            if (window.claude && window.claude.use) db = await window.claude.use('db');
-        } catch (e) { db = null; }
-        if (db) { await loadFromDB(); return; }
-        try {
+        if (window.claude?.use) {
+            db = await window.claude.use('db');
+            await loadFromDB();
+        } else {
+            // Fallback for local testing
             const saved = localStorage.getItem(STORAGE_KEY);
             if (saved) {
                 const data = JSON.parse(saved);
-                if (data.participants && data.participants.length) participants = data.participants;
+                participants = data.participants || [];
                 draws = data.draws || [];
             }
-        } catch (e) { /* storage unavailable */ }
-        updateUI();
+            updateUI();
+        }
     }
 
     async function loadFromDB() {
         try {
             const p = await db.list('participants');
             const d = await db.list('draws');
-            if (p.docs.length) participants = p.docs.map(doc => ({ id: doc.id, ...doc.data }));
+            participants = p.docs.map(doc => ({ id: doc.id, ...doc.data }));
             draws = d.docs.map(doc => ({ id: doc.id, ...doc.data }));
+            updateUI();
         } catch (e) {
-            console.error('DB load failed', e);
+            console.error('DB Load failed', e);
         }
-        updateUI();
     }
 
-    function syncToDB() {
-        if (db) return;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, draws })); } catch (e) { /* storage unavailable */ }
+    async function syncToDB() {
+        if (!db) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ participants, draws }));
+            return;
+        }
+        // In a real artifact, we'd use batches
+        // For brevity in this initial version, we rely on UI interaction to trigger individual sets
     }
 
     function updateUI() {
-        $('names-list').innerHTML = participants.map(p => `<option value="${esc(p.name)}">`).join('');
-        $('admin-table').querySelector('tbody').innerHTML = participants.map(p => {
+        // Update name list for datalist
+        const datalist = document.getElementById('names-list');
+        datalist.innerHTML = participants.map(p => `<option value="${p.name}">`).join('');
+
+        // Admin table
+        const tbody = document.querySelector('#admin-table tbody');
+        tbody.innerHTML = participants.map(p => {
             const draw = draws.find(d => d.from === p.name);
-            return `<tr>
-                <td>${esc(p.name)}</td>
-                <td>${esc(p.password)}</td>
-                <td>${draw ? 'Drawn' : 'Pending'}</td>
-                <td>${draw ? esc(draw.to) : '-'}</td>
-                <td><button class="del" onclick="deleteParticipant('${esc(p.id)}', this)">Del</button></td>
-            </tr>`;
+            return `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.password}</td>
+                    <td>${draw ? 'Drawn' : 'Pending'}</td>
+                    <td>${draw ? draw.to : '-'}</td>
+                    <td><button onclick="deleteParticipant('${p.id}')" style="padding: 2px 5px; font-size: 10px; background: #EF4444;">Del</button></td>
+                </tr>
+            `;
         }).join('');
     }
 
     // Sign In Logic
-    $('btn-signin').onclick = () => {
-        const name = $('input-name').value.trim();
-        const password = $('input-password').value;
-        const errorEl = $('signin-error');
+    document.getElementById('btn-signin').onclick = async () => {
+        const name = document.getElementById('input-name').value.trim();
+        const password = document.getElementById('input-password').value;
+        const errorEl = document.getElementById('signin-error');
+
         const user = participants.find(p => p.name.toLowerCase() === name.toLowerCase() && p.password === password);
+
         if (!user) {
-            errorEl.textContent = 'Invalid name or password. Please check with the organizer.';
+            errorEl.textContent = "Invalid name or password. Please check with the organizer.";
             errorEl.hidden = false;
             return;
         }
-        errorEl.hidden = true;
+
         currentUser = user;
         showView('draw');
         checkDrawStatus();
@@ -465,100 +472,112 @@
 
     function checkDrawStatus() {
         const draw = draws.find(d => d.from === currentUser.name);
-        $('user-display-name').textContent = currentUser.name;
-        ['initial', 'claim', 'pending', 'done'].forEach(v => { $('draw-' + v).hidden = true; });
+        document.getElementById('user-display-name').textContent = currentUser.name;
+
+        // Reset subviews
+        ['initial', 'claim', 'pending', 'done'].forEach(v => {
+            document.getElementById('draw-' + v).hidden = true;
+        });
+
         if (draw) {
-            $('draw-done').hidden = false;
-            $('target-name').textContent = draw.to;
-        } else if (participants.find(p => p.name === currentUser.name)?.status === 'pending') {
-            showPending();
+            document.getElementById('draw-done').hidden = false;
+            document.getElementById('target-name').textContent = draw.to;
         } else {
-            $('draw-initial').hidden = false;
+            // Check if user has already made a claim or is pending
+            const isPending = participants.find(p => p.name === currentUser.name)?.status === 'pending';
+            if (isPending) {
+                showPending();
+            } else {
+                document.getElementById('draw-initial').hidden = false;
+            }
         }
     }
 
-    $('btn-have-paper').onclick = () => {
-        $('draw-initial').hidden = true;
-        $('draw-claim').hidden = false;
+    document.getElementById('btn-have-paper').onclick = () => {
+        document.getElementById('draw-initial').hidden = true;
+        document.getElementById('draw-claim').hidden = false;
     };
 
-    $('btn-no-paper').onclick = async () => {
+    document.getElementById('btn-no-paper').onclick = async () => {
         const user = participants.find(p => p.name === currentUser.name);
         user.status = 'pending';
-        await dbDo(() => db.update('participants', user.id, { status: 'pending' }));
+        if (db) await db.update('participants', user.id, { status: 'pending' });
         syncToDB();
         showPending();
     };
 
-    $('btn-submit-claim').onclick = async () => {
-        const target = $('input-claimed-name').value.trim();
-        if (!target) return say('Please enter the name on your paper.');
+    document.getElementById('btn-submit-claim').onclick = async () => {
+        const target = document.getElementById('input-claimed-name').value.trim();
+        if (!target) return alert("Please enter the name on your paper.");
+
         const newDraw = { from: currentUser.name, to: target, type: 'physical', timestamp: Date.now() };
-        await dbDo(() => db.set('draws', `draw_${currentUser.id}`, newDraw));
+        if (db) await db.set('draws', `draw_${currentUser.id}`, newDraw);
         draws.push(newDraw);
         syncToDB();
         checkDrawStatus();
     };
 
-    function showPending() {
-        $('draw-initial').hidden = true;
-        $('draw-pending').hidden = false;
+    async function showPending() {
+        document.getElementById('draw-initial').hidden = true;
+        document.getElementById('draw-pending').hidden = false;
+
+        // Count who is left
+        const total = participants.length;
         const signedIn = draws.length + participants.filter(p => p.status === 'pending').length;
-        const remaining = participants.length - signedIn;
-        $('waiting-status').textContent = remaining > 0
+        const remaining = total - signedIn;
+
+        const statusText = remaining > 0
             ? `Waiting for ${remaining} more people to sign in...`
-            : 'Everyone has signed in! You can now draw.';
-        $('btn-draw-now').hidden = remaining > 0;
+            : `Everyone has signed in! You can now draw.`;
+
+        document.getElementById('waiting-status').textContent = statusText;
+        document.getElementById('btn-draw-now').hidden = remaining > 0;
     }
 
-    $('btn-refresh-status').onclick = async () => {
+    document.getElementById('btn-refresh-status').onclick = async () => {
         if (db) await loadFromDB();
         showPending();
     };
 
-    $('btn-draw-now').onclick = async () => {
-        const btn = $('btn-draw-now');
+    document.getElementById('btn-draw-now').onclick = async () => {
+        const btn = document.getElementById('btn-draw-now');
         btn.disabled = true;
+
+        // Calculate pool: Participants not yet claimed in draws
         const claimedTargets = draws.map(d => d.to);
-        const pool = participants.map(p => p.name).filter(name => name !== currentUser.name && !claimedTargets.includes(name));
-        if (pool.length === 0) {
-            btn.disabled = false;
-            return say('The pool is empty. Please check with the organizer.');
-        }
+        const pool = participants
+            .map(p => p.name)
+            .filter(name => name !== currentUser.name && !claimedTargets.includes(name));
+
+        if (pool.length === 0) return alert("Pool is empty! Check with organizer.");
+
         const picked = pool[Math.floor(Math.random() * pool.length)];
         const newDraw = { from: currentUser.name, to: picked, type: 'digital', timestamp: Date.now() };
-        await dbDo(() => db.set('draws', `draw_${currentUser.id}`, newDraw));
+
+        if (db) await db.set('draws', `draw_${currentUser.id}`, newDraw);
         draws.push(newDraw);
         syncToDB();
         checkDrawStatus();
     };
 
     // Admin Logic
-    $('admin-toggle').onclick = () => {
-        const gate = $('org-gate');
-        gate.hidden = !gate.hidden;
-        if (!gate.hidden) $('org-pass').focus();
-    };
-    $('org-pass').onkeydown = e => { if (e.key === 'Enter') $('btn-org').click(); };
-    $('btn-org').onclick = () => {
-        if ($('org-pass').value === 'paskona') {
-            $('org-gate').hidden = true;
-            $('org-pass').value = '';
+    document.getElementById('admin-toggle').onclick = () => {
+        const pw = prompt("Enter Organizer Password:");
+        if (pw === 'paskona') { // Default secret
             showView('admin');
-            updateUI();
-        } else {
-            say('Wrong organizer password.');
         }
     };
 
-    $('btn-save-names').onclick = async () => {
-        const lines = $('admin-bulk-names').value.split('\n').filter(l => l.trim());
+    document.getElementById('btn-save-names').onclick = async () => {
+        const text = document.getElementById('admin-bulk-names').value;
+        const lines = text.split('\n').filter(l => l.trim());
+
         for (const line of lines) {
             const [name, password] = line.split(',').map(s => s.trim());
             if (name && password) {
                 const id = name.toLowerCase().replace(/\s+/g, '_');
                 const data = { name, password };
-                await dbDo(() => db.set('participants', id, data));
+                if (db) await db.set('participants', id, data);
                 const existing = participants.findIndex(p => p.id === id);
                 if (existing >= 0) participants[existing] = { id, ...data };
                 else participants.push({ id, ...data });
@@ -566,16 +585,12 @@
         }
         syncToDB();
         updateUI();
-        say('Participants synced!');
+        alert("Synced!");
     };
 
-    window.deleteParticipant = async (id, btn) => {
-        if (btn.dataset.sure !== '1') {
-            btn.dataset.sure = '1';
-            btn.textContent = 'Sure?';
-            return;
-        }
-        await dbDo(() => db.delete('participants', id));
+    window.deleteParticipant = async (id) => {
+        if (!confirm("Delete this participant?")) return;
+        if (db) await db.delete('participants', id);
         participants = participants.filter(p => p.id !== id);
         syncToDB();
         updateUI();
@@ -583,57 +598,66 @@
 
     // Tab Switching
     document.querySelectorAll('.nav-tab').forEach(tab => {
-        const go = () => {
+        tab.onclick = () => {
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             const target = tab.dataset.tab;
-            $('tab-participants').hidden = target !== 'participants';
-            $('tab-setup').hidden = target !== 'setup';
+            document.getElementById('tab-participants').hidden = target !== 'participants';
+            document.getElementById('tab-setup').hidden = target !== 'setup';
             if (target === 'setup') renderSetupPool();
         };
-        tab.onclick = go;
-        tab.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     });
 
     function renderSetupPool() {
-        $('setup-pool-list').innerHTML = participants.map(p => {
+        const container = document.getElementById('setup-pool-list');
+        container.innerHTML = participants.map(p => {
             const draw = draws.find(d => d.from === p.name);
-            return `<div style="margin-bottom: 0.5rem; font-size: 0.875rem;">
-                <strong>${esc(p.name)}</strong> has drawn:
-                <select data-from="${esc(p.name)}" class="setup-select">
-                    <option value="">(Not Drawn)</option>
-                    <option value="PHYSICAL" ${draw?.type === 'physical' ? 'selected' : ''}>Physical (Identity Hidden)</option>
-                    ${participants.map(t => `<option value="${esc(t.name)}" ${draw?.to === t.name ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
-                </select>
-            </div>`;
+            return `
+                <div style="margin-bottom: 0.5rem; font-size: 0.875rem;">
+                    <strong>${p.name}</strong> has drawn:
+                    <select data-from="${p.name}" class="setup-select">
+                        <option value="">(Not Drawn)</option>
+                        <option value="PHYSICAL" ${draw?.type === 'physical' ? 'selected' : ''}>Physical (Identity Hidden)</option>
+                        ${participants.map(target => `<option value="${target.name}" ${draw?.to === target.name ? 'selected' : ''}>${target.name}</option>`).join('')}
+                    </select>
+                </div>
+            `;
         }).join('');
     }
 
-    $('btn-save-setup').onclick = async () => {
+    document.getElementById('btn-save-setup').onclick = async () => {
+        const selects = document.querySelectorAll('.setup-select');
         const newDraws = [];
-        for (const s of document.querySelectorAll('.setup-select')) {
+        for (const s of selects) {
             const from = s.dataset.from;
             const to = s.value;
-            if (to === 'PHYSICAL') newDraws.push({ from, to: 'Physical Draw', type: 'physical', timestamp: Date.now() });
-            else if (to) newDraws.push({ from, to, type: 'manual', timestamp: Date.now() });
+            if (to === 'PHYSICAL') {
+                newDraws.push({ from, to: 'Physical Draw', type: 'physical', timestamp: Date.now() });
+            } else if (to) {
+                newDraws.push({ from, to, type: 'manual', timestamp: Date.now() });
+            }
         }
+
+        // Update draws
         draws = newDraws;
-        for (const d of draws) {
-            const id = d.from.toLowerCase().replace(/\s+/g, '_');
-            await dbDo(() => db.set('draws', `draw_${id}`, d));
+        if (db) {
+            // Batch would be better, but for simplicity:
+            for (const d of draws) {
+                const id = d.from.toLowerCase().replace(/\s+/g, '_');
+                await db.set('draws', `draw_${id}`, d);
+            }
         }
         syncToDB();
-        updateUI();
-        say('Setup saved!');
+        alert("Setup saved!");
     };
 
     function showView(viewId) {
-        ['signin', 'draw', 'admin'].forEach(v => { $('view-' + v).hidden = v !== viewId; });
-        $('status-text').textContent = viewId === 'admin' ? 'Organizer Panel' : 'Secret Santa Drawing';
+        ['signin', 'draw', 'admin'].forEach(v => {
+            document.getElementById('view-' + v).hidden = v !== viewId;
+        });
+        if (viewId === 'admin') document.getElementById('status-text').textContent = "Organizer Panel";
+        else document.getElementById('status-text').textContent = "Secret Santa Drawing";
     }
 
-    updateUI();
     initDB();
 </script>
-</body>
-</html>
