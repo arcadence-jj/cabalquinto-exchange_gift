@@ -300,6 +300,7 @@
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="db.js"></script>
 <script>
     const STORAGE_KEY = 'christmas_bunutan_state';
     const $ = id => document.getElementById(id);
@@ -634,6 +635,127 @@
 
     updateUI();
     initDB();
+
+    // db.js - Drop-in database adapter for White Christmas Bunutan
+// Paste your Firebase Realtime Database URL below (e.g., "https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app")
+const FIREBASE_DB_URL = "https://bunutan-cabalquinto-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+(function () {
+    const LOCAL_FALLBACK_KEY = 'christmas_bunutan_db_collections';
+    const baseUrl = FIREBASE_DB_URL.trim().replace(/\/+$/, '');
+
+    function readLocal() {
+        try {
+            return JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEY) || '{"participants":{},"draws":{}}');
+        } catch (e) {
+            return { participants: {}, draws: {} };
+        }
+    }
+
+    function writeLocal(store) {
+        try {
+            localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(store));
+        } catch (e) { /* ignore */ }
+    }
+
+    async function remoteGet(path) {
+        const res = await fetch(`${baseUrl}/${path}.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+    }
+
+    async function remotePut(path, data) {
+        const res = await fetch(`${baseUrl}/${path}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    async function remotePatch(path, data) {
+        const res = await fetch(`${baseUrl}/${path}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    async function remoteDelete(path) {
+        const res = await fetch(`${baseUrl}/${path}.json`, { method: 'DELETE' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+    }
+
+    const dbAdapter = {
+        async list(collection) {
+            if (baseUrl) {
+                const raw = (await remoteGet(collection)) || {};
+                const docs = Object.entries(raw)
+                    .filter(([, v]) => v !== null)
+                    .map(([id, data]) => ({ id, data }));
+                return { docs };
+            }
+            const store = readLocal();
+            const col = store[collection] || {};
+            return {
+                docs: Object.entries(col).map(([id, data]) => ({ id, data }))
+            };
+        },
+
+        async set(collection, id, data) {
+            // If a draw is saved for a user, automatically clear their 'pending' status so they don't get stuck waiting
+            if (collection === 'draws' && data && data.from) {
+                const userId = id.replace(/^draw_/, '');
+                if (baseUrl) {
+                    await remoteDelete(`participants/${userId}/status`).catch(() => {});
+                } else {
+                    const store = readLocal();
+                    if (store.participants?.[userId]) delete store.participants[userId].status;
+                    writeLocal(store);
+                }
+            }
+
+            if (baseUrl) {
+                await remotePut(`${collection}/${id}`, data);
+                return;
+            }
+            const store = readLocal();
+            if (!store[collection]) store[collection] = {};
+            store[collection][id] = data;
+            writeLocal(store);
+        },
+
+        async update(collection, id, partialData) {
+            if (baseUrl) {
+                const existing = (await remoteGet(`${collection}/${id}`)) || {};
+                await remotePatch(`${collection}/${id}`, { ...existing, ...partialData });
+                return;
+            }
+            const store = readLocal();
+            if (!store[collection]) store[collection] = {};
+            store[collection][id] = { ...(store[collection][id] || {}), ...partialData };
+            writeLocal(store);
+        },
+
+        async delete(collection, id) {
+            if (baseUrl) {
+                await remoteDelete(`${collection}/${id}`);
+                return;
+            }
+            const store = readLocal();
+            if (store[collection]) delete store[collection][id];
+            writeLocal(store);
+        }
+    };
+
+    window.claude = window.claude || {};
+    window.claude.use = async function (service) {
+        if (service === 'db') return dbAdapter;
+        return null;
+    };
+})();
+
 </script>
 </body>
 </html>
